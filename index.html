@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Learning Tools</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+      color: white;
+      padding: 20px;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+    }
+
+    .header h1 {
+      font-size: 3.2rem;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      opacity: 0.95;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .product-card {
+      background: white;
+      color: #333;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+
+    .card-image {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      background: linear-gradient(45deg, #6a11cb, #2575fc);
+      color: white;
+    }
+
+    .card-content {
+      padding: 20px;
+    }
+
+    .card-content h2 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: #e74c3c;
+    }
+
+    .card-content p {
+      margin-bottom: 15px;
+      line-height: 1.5;
+      color: #444;
+    }
+
+    .price {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #27ae60;
+      margin: 12px 0;
+    }
+
+    .btn-buy {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(to right, #3498db, #2980b9);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .btn-buy:hover {
+      transform: scale(1.03);
+    }
+
+    /* Модальное окно */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      color: #333;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .close-modal:hover {
+      color: #333;
+    }
+
+    .carousel {
+      position: relative;
+      width: 100%;
+      margin-bottom: 20px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .carousel img {
+      width: 100%;
+      display: none;
+      height: auto;
+    }
+
+    .carousel img.active {
+      display: block;
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .carousel-btn.left { left: 10px; }
+    .carousel-btn.right { right: 10px; }
+
+    .modal h2 {
+      color: #e74c3c;
+      margin-bottom: 15px;
+    }
+
+    .modal p {
+      line-height: 1.6;
+      margin-bottom: 20px;
+      color: #444;
+    }
+
+    .modal-price {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #27ae60;
+      margin: 15px 0;
+    }
+
+    .modal-buy-btn {
+      background: linear-gradient(to right, #2ecc71, #27ae60);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .modal-buy-btn:hover {
+      background: linear-gradient(to right, #27ae60, #2ecc71);
+    }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 2.4rem; }
+      .products-grid { grid-template-columns: 1fr; }
+      .modal-content { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🚀 English Learning Tools</h1>
+    <p>Инновационные продукты для изучения английского — от игр до курсов!</p>
+  </div>
+
+  <div class="products-grid">
+    <!-- Товар 1 -->
+    <div class="product-card">
+      <div class="card-image">🧩</div>
+      <div class="card-content">
+        <h2>Grammar Puzzle Game</h2>
+        <p>Игра для отработки Present Simple vs Continuous.</p>
+        <div class="price">150 руб</div>
+        <button class="btn-buy" onclick="openModal(1)">Buy Now</button>
+      </div>
+    </div>
+
+    <!-- Товар 2 -->
+    <div class="product-card">
+      <div class="card-image">🎧</div>
+      <div class="card-content">
+        <h2>Listening Challenge</h2>
+        <p>Аудирование через мини-сериалы и диктанты.</p>
+        <div class="price">100 руб</div>
+        <button class="btn-buy" onclick="openModal(2)">Buy Now</button>
+      </div>
+    </div>
+
+    <!-- Товар 3 -->
+    <div class="product-card">
+      <div class="card-image">⏱️</div>
+      <div class="card-content">
+        <h2>Vocabulary Builder</h2>
+        <p>Аркада: лови слова и строй предложения.</p>
+        <div class="price">150 руб</div>
+        <button class="btn-buy" onclick="openModal(3)">Buy Now</button>
+      </div>
+    </div>
+
+    <!-- Товар 4 -->
+    <div class="product-card">
+      <div class="card-image">📝</div>
+      <div class="card-content">
+        <h2>Writing Assistant</h2>
+        <p>Шаблоны эссе и чек-листы для IELTS/TOEFL.</p>
+        <div class="price">350 руб</div>
+        <button class="btn-buy" onclick="openModal(4)">Buy Now</button>
+      </div>
+    </div>
+
+    <!-- Товар 5 -->
+    <div class="product-card">
+      <div class="card-image">🗣️</div>
+      <div class="card-content">
+        <h2>Speaking Simulator</h2>
+        <p>ИИ-диалоги: собеседования, ресторан, аэропорт.</p>
+        <div class="price">600 руб</div>
+        <button class="btn-buy" onclick="openModal(5)">Buy Now</button>
+      </div>
+    </div>
+
+    <!-- Товар 6 -->
+    <div class="product-card">
+      <div class="card-image">📊</div>
+      <div class="card-content">
+        <h2>Progress Tracker</h2>
+        <p>Панель прогресса для учеников и репетиторов.</p>
+        <div class="price">700 руб</div>
+        <button class="btn-buy" onclick="openModal(6)">Buy Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно -->
+  <div id="modal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal()">&times;</span>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // Данные всех 6 товаров
+    const products = {
+      1: {
+        title: "Grammar Puzzle Game",
+        price: "150 руб",
+        description: "Увлекательная HTML5-игра для детей и подростков, которая обучает различию между Present Simple и Present Continuous через интерактивные головоломки. Включает систему баллов, анимации и мгновенную обратную связь. Полностью адаптивна и работает в любом браузере.",
+        images: [
+          "https://via.placeholder.com/600x400/4A90E2/FFFFFF?text=Game+Screen+1",
+          "https://via.placeholder.com/600x400/50C878/FFFFFF?text=Game+Screen+2"
+        ]
+      },
+      2: {
+        title: "Listening Challenge",
+        price: "100 руб",
+        description: "Веб-приложение для развития навыков аудирования. Содержит 50+ аутентичных аудиофрагментов (диалоги, новости, подкасты) с уровнями от A2 до C1. После каждого задания — мини-викторина и анализ ошибок. Идеально для самостоятельной подготовки к экзаменам.",
+        images: [
+          "https://via.placeholder.com/600x400/9B59B6/FFFFFF?text=Listening+UI",
+          "https://via.placeholder.com/600x400/34495E/FFFFFF?text=Quiz+Screen"
+        ]
+      },
+      3: {
+        title: "Vocabulary Builder",
+        price: "150 руб",
+        description: "Аркадная игра, где игрок ловит падающие английские слова и строит из них грамматически правильные предложения. Включает 10 тематических уровней (еда, путешествия, работа и др.), систему достижений и таблицу лидеров.",
+        images: [
+          "https://via.placeholder.com/600x400/E74C3C/FFFFFF?text=Vocab+Game",
+          "https://via.placeholder.com/600x400/F39C12/FFFFFF?text=Leaderboard"
+        ]
+      },
+      4: {
+        title: "Writing Assistant",
+        price: "350 руб",
+        description: "Инструмент с шаблонами эссе, чек-листами и генератором фраз для IELTS/TOEFL. Работает прямо в браузере без установки. Включает примеры с комментариями экзаменаторов и возможность сохранять черновики.",
+        images: [
+          "https://via.placeholder.com/600x400/1ABC9C/FFFFFF?text=Essay+Template",
+          "https://via.placeholder.com/600x400/2C3E50/FFFFFF?text=Checklist+View"
+        ]
+      },
+      5: {
+        title: "Speaking Simulator",
+        price: "600 руб",
+        description: "ИИ-симулятор диалогов: практикуйтесь в реальных ситуациях — собеседование, заказ еды, поездка в такси. Система оценивает произношение, грамматику и словарный запас. Идеально для самостоятельной подготовки к устной части экзаменов.",
+        images: [
+          "https://via.placeholder.com/600x400/E67E22/FFFFFF?text=Interview+Mode",
+          "https://via.placeholder.com/600x400/8E44AD/FFFFFF?text=Pronunciation+Feedback"
+        ]
+      },
+      6: {
+        title: "Progress Tracker",
+        price: "700 руб",
+        description: "Интерактивная панель для отслеживания прогресса: графики по грамматике, лексике, говорению. Возможность ставить цели, получать уведомления и делиться отчётами с репетитором. Подходит для индивидуальных и групповых занятий.",
+        images: [
+          "https://via.placeholder.com/600x400/3498DB/FFFFFF?text=Dashboard+Overview",
+          "https://via.placeholder.com/600x400/27AE60/FFFFFF?text=Weekly+Report"
+        ]
+      }
+    };
+
+    let currentImageIndex = 0;
+
+    function openModal(id) {
+      const product = products[id];
+      if (!product) return;
+
+      currentImageIndex = 0;
+
+      const carouselImages = product.images.map((src, i) => 
+        `<img src="${src}" class="${i === 0 ? 'active' : ''}">`
+      ).join('');
+
+      const carousel = `
+        <div class="carousel">
+          ${carouselImages}
+          ${product.images.length > 1 ? `
+            <button class="carousel-btn left" onclick="changeImage(-1)">&#8249;</button>
+            <button class="carousel-btn right" onclick="changeImage(1)">&#8250;</button>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('modal-body').innerHTML = `
+        ${carousel}
+        <h2>${product.title}</h2>
+        <div class="modal-price">${product.price}</div>
+        <p>${product.description}</p>
+        <button class="modal-buy-btn" onclick="alert('🛒 Replace this with your checkout logic!')">Buy Now</button>
+      `;
+
+      document.getElementById('modal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(event = null) {
+      if (event && event.target.id !== 'modal') return;
+      document.getElementById('modal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    function changeImage(direction) {
+      const images = document.querySelectorAll('.carousel img');
+      if (images.length <= 1) return;
+
+      images[currentImageIndex].classList.remove('active');
+      currentImageIndex = (currentImageIndex + direction + images.length) % images.length;
+      images[currentImageIndex].classList.add('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>
